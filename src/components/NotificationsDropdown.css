@@ -1,0 +1,235 @@
+.notifications-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.notifications-bell {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-primary);
+    padding: 8px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
+
+.notifications-bell:hover {
+    background-color: var(--bg-hover);
+}
+
+.notifications-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background-color: #ef4444;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+}
+
+.notifications-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 320px;
+    max-height: 400px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--border-color);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    background: #f8fafc;
+}
+
+.notifications-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.notifications-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.mark-all-read {
+    background: none;
+    border: none;
+    color: var(--accent-green);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+}
+
+.close-dropdown {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+}
+
+.mark-all-read:hover, .close-dropdown:hover {
+    background-color: var(--bg-hover);
+}
+
+.notifications-list {
+    overflow-y: auto;
+    flex-grow: 1;
+    max-height: 340px;
+}
+
+.notifications-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.notification-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    transition: background-color 0.2s;
+}
+
+.notification-item.unread {
+    background-color: #f0fdf4;
+    cursor: pointer;
+}
+
+.notification-item.unread:hover {
+    background-color: #dcfce7;
+}
+
+.notification-content p {
+    margin: 0 0 4px 0;
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.4;
+}
+
+.notification-item.unread .notification-content p {
+    font-weight: 500;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.notification-delete {
+    background: none;
+    border: none;
+    color: #cbd5e1;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    opacity: 0;
+}
+
+.notification-item:hover .notification-delete {
+    opacity: 1;
+}
+
+.notification-delete:hover {
+    color: #ef4444;
+    background-color: #fee2e2;
+}
+
+@media (max-width: 640px) {
+    .notifications-dropdown {
+        width: 300px;
+        right: -50px; /* Adjust for mobile centering */
+    }
+}
+body.admin-dark-mode .notifications-bell {
+    color: #f1f5f9;
+}
+
+body.admin-dark-mode .notifications-bell:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+body.admin-dark-mode .notifications-dropdown {
+    background: #1a1a1e;
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+body.admin-dark-mode .notifications-header {
+    background: #111;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.admin-dark-mode .notifications-header h3 {
+    color: #f1f5f9;
+}
+
+body.admin-dark-mode .close-dropdown {
+    color: #cbd5e1;
+}
+
+body.admin-dark-mode .close-dropdown:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+body.admin-dark-mode .notification-item {
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+body.admin-dark-mode .notification-item:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+body.admin-dark-mode .notification-item.unread {
+    background-color: rgba(234, 106, 30, 0.1);
+}
+
+body.admin-dark-mode .notification-item.unread:hover {
+    background-color: rgba(234, 106, 30, 0.15);
+}
+
+body.admin-dark-mode .notification-content p {
+    color: #f1f5f9;
+}
+
+body.admin-dark-mode .notification-time {
+    color: #94a3b8;
+}
+
+body.admin-dark-mode .notifications-empty {
+    color: #94a3b8;
+}

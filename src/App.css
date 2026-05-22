@@ -1,0 +1,7 @@
+/* Reset default Vite App.css overrides */
+#root {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: initial;
+} 
