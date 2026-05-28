@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Send, MapPin, Phone, Mail } from 'lucide-react';
 import './Contact.css';
+import { API_BASE } from '../api';
 
 const Contact = () => {
     const [formData, setFormData] = useState({
@@ -22,7 +23,7 @@ const Contact = () => {
         setStatusMessage({ text: '', type: '' });
 
         try {
-            const response = await fetch('https://event-back-wo4f.onrender.com/api/contact', {
+            const response = await fetch(`${API_BASE}/contact`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

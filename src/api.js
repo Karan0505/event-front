@@ -1,4 +1,6 @@
-const API_BASE = 'https://event-back-wo4f.onrender.com/api';
+export const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:5000/api'
+    : 'https://event-back-wo4f.onrender.com/api';
 const TOKEN_KEY = 'token';
 
 const getStoredToken = () => localStorage.getItem(TOKEN_KEY);
