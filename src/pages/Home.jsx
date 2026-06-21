@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useEvents } from '../context/EventContext';
 import { useAuth } from '../context/AuthContext';
 import { ArrowRight, Users, Sparkles, Shield, Zap } from 'lucide-react';
@@ -12,9 +13,10 @@ const CategoryGroupCard = ({ group, index }) => {
             {/* ── Full-bleed image ── */}
             <div className="poster-image-wrap">
                 <img
-                    src={topEvent.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=1000'}
+                    src={topEvent.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=500'}
                     alt={group.category}
                     className="poster-image"
+                    loading="lazy"
                 />
                 <div className="poster-category">{group.category}</div>
                 <div className="poster-num">#{String(index + 1).padStart(2, '0')}</div>
@@ -85,19 +87,21 @@ const Home = () => {
         );
     }
 
-    // Group events by category
-    const categories = ['Technology', 'Music', 'Business', 'Sports', 'Art', 'Food', 'General'];
-    const activeEvents = events.filter(e => {
-        const isPast = new Date(e.date).setHours(23, 59, 59, 999) < new Date().getTime();
-        return !isPast;
-    });
+    // Group events by category using useMemo
+    const groupedEvents = useMemo(() => {
+        const categories = ['Technology', 'Music', 'Business', 'Sports', 'Art', 'Food', 'General'];
+        const nowTime = new Date().getTime();
+        
+        const activeEvents = events.filter(e => {
+            const isPast = new Date(e.date).setHours(23, 59, 59, 999) < nowTime;
+            return !isPast;
+        });
 
-    const groupedEvents = categories.map(category => {
-        return {
+        return categories.map(category => ({
             category,
             events: activeEvents.filter(e => e.category === category)
-        };
-    }).filter(group => group.events.length > 0);
+        })).filter(group => group.events.length > 0);
+    }, [events]);
 
     return (
         <div className="home-page">

@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect, useContext } from 'react';
+import { createContext, useState, useEffect, useContext, useCallback, useMemo } from 'react';
 import api from '../api';
 
 const EventContext = createContext();
@@ -10,22 +10,22 @@ export const EventProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     // Fetch all events from API on mount
-    const fetchEvents = async () => {
+    const fetchEvents = useCallback(async () => {
         try {
             const data = await api.getEvents();
-            setEvents(data);
+            setEvents(Array.isArray(data) ? data : (data.events || []));
         } catch (error) {
             console.error('Failed to fetch events:', error.message);
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchEvents();
-    }, []);
+    }, [fetchEvents]);
 
-    const addEvent = async (eventData) => {
+    const addEvent = useCallback(async (eventData) => {
         try {
             const newEvent = await api.createEvent(eventData);
             setEvents((prev) => [...prev, newEvent]);
@@ -33,9 +33,9 @@ export const EventProvider = ({ children }) => {
         } catch (error) {
             return { success: false, message: error.message };
         }
-    };
+    }, []);
 
-    const updateEvent = async (id, eventData) => {
+    const updateEvent = useCallback(async (id, eventData) => {
         try {
             const updated = await api.updateEvent(id, eventData);
             setEvents((prev) => prev.map((e) => (e._id === id ? updated : e)));
@@ -43,9 +43,9 @@ export const EventProvider = ({ children }) => {
         } catch (error) {
             return { success: false, message: error.message };
         }
-    };
+    }, []);
 
-    const deleteEvent = async (id) => {
+    const deleteEvent = useCallback(async (id) => {
         try {
             await api.deleteEvent(id);
             setEvents((prev) => prev.filter((e) => e._id !== id));
@@ -53,9 +53,9 @@ export const EventProvider = ({ children }) => {
         } catch (error) {
             return { success: false, message: error.message };
         }
-    };
+    }, []);
 
-    const registerForEvent = async (eventId, quantity = 1, seats = []) => {
+    const registerForEvent = useCallback(async (eventId, quantity = 1, seats = []) => {
         try {
             const updatedEvent = await api.registerForEvent(eventId, quantity, seats);
             setEvents((prev) => prev.map((e) => (e._id === eventId ? updatedEvent : e)));
@@ -63,9 +63,9 @@ export const EventProvider = ({ children }) => {
         } catch (error) {
             return { success: false, message: error.message };
         }
-    };
+    }, []);
 
-    const cancelRegistration = async (eventId, quantity = 1) => {
+    const cancelRegistration = useCallback(async (eventId, quantity = 1) => {
         try {
             const updatedEvent = await api.cancelRegistration(eventId, quantity);
             setEvents((prev) => prev.map((e) => (e._id === eventId ? updatedEvent : e)));
@@ -73,9 +73,9 @@ export const EventProvider = ({ children }) => {
         } catch (error) {
             return { success: false, message: error.message };
         }
-    };
+    }, []);
 
-    const rebookRegistration = async (eventId, quantity = 1) => {
+    const rebookRegistration = useCallback(async (eventId, quantity = 1) => {
         try {
             const updatedEvent = await api.rebookRegistration(eventId, quantity);
             setEvents((prev) => prev.map((e) => (e._id === eventId ? updatedEvent : e)));
@@ -83,10 +83,22 @@ export const EventProvider = ({ children }) => {
         } catch (error) {
             return { success: false, message: error.message };
         }
-    };
+    }, []);
+
+    const contextValue = useMemo(() => ({
+        events,
+        loading,
+        addEvent,
+        updateEvent,
+        deleteEvent,
+        registerForEvent,
+        cancelRegistration,
+        rebookRegistration,
+        fetchEvents
+    }), [events, loading, addEvent, updateEvent, deleteEvent, registerForEvent, cancelRegistration, rebookRegistration, fetchEvents]);
 
     return (
-        <EventContext.Provider value={{ events, loading, addEvent, updateEvent, deleteEvent, registerForEvent, cancelRegistration, rebookRegistration, fetchEvents }}>
+        <EventContext.Provider value={contextValue}>
             {children}
         </EventContext.Provider>
     );

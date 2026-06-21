@@ -1,7 +1,7 @@
 import { useEvents } from '../context/EventContext';
 import { Calendar, MapPin, Search, Clock, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import './Home.css';
 
 const PosterCard = ({ event, index }) => (
@@ -10,9 +10,10 @@ const PosterCard = ({ event, index }) => (
         {/* ── Full-bleed image ── */}
         <div className="poster-image-wrap">
             <img
-                src={event.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=1000'}
+                src={event.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=500'}
                 alt={event.title}
                 className="poster-image"
+                loading="lazy"
             />
             <div className="poster-category">{event.category}</div>
             <div className="poster-num">#{String(index + 1).padStart(2, '0')}</div>
@@ -81,19 +82,30 @@ const Events = () => {
     }
 
     const categories = ['All', 'Technology', 'Music', 'Business', 'Sports', 'Art', 'Food', 'Movies', 'General'];
-    const cities = ['All', ...new Set(events.map(e => e.location?.split(',').pop()?.trim()).filter(Boolean))];
+    
+    // Memoize unique cities
+    const cities = useMemo(() => {
+        return ['All', ...new Set(events.map(e => e.location?.split(',').pop()?.trim()).filter(Boolean))];
+    }, [events]);
 
-    const filteredEvents = events.filter(e => {
-        const isPast = new Date(e.date).setHours(23, 59, 59, 999) < new Date().getTime();
-        if (isPast) return false;
+    // Memoize filtered events to keep search input smooth
+    const filteredEvents = useMemo(() => {
+        const nowTime = new Date().getTime();
+        const query = searchQuery.toLowerCase();
+        
+        return events.filter(e => {
+            const isPast = new Date(e.date).setHours(23, 59, 59, 999) < nowTime;
+            if (isPast) return false;
 
-        const matchesSearch =
-            e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (e.location && e.location.toLowerCase().includes(searchQuery.toLowerCase()));
-        const matchesCategory = categoryFilter === 'All' || e.category === categoryFilter;
-        const matchesCity = cityFilter === 'All' || (e.location && e.location.split(',').pop()?.trim() === cityFilter);
-        return matchesSearch && matchesCategory && matchesCity;
-    });
+            const matchesSearch =
+                e.title.toLowerCase().includes(query) ||
+                (e.location && e.location.toLowerCase().includes(query));
+            const matchesCategory = categoryFilter === 'All' || e.category === categoryFilter;
+            const matchesCity = cityFilter === 'All' || (e.location && e.location.split(',').pop()?.trim() === cityFilter);
+            
+            return matchesSearch && matchesCategory && matchesCity;
+        });
+    }, [events, searchQuery, categoryFilter, cityFilter]);
 
     return (
         <div className="home-page" style={{ paddingTop: '80px', minHeight: '100vh' }}>

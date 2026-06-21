@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect, useContext, useCallback } from 'react';
+import { createContext, useState, useEffect, useContext, useCallback, useMemo } from 'react';
 import api from '../api';
 
 const AuthContext = createContext();
@@ -60,8 +60,16 @@ export const AuthProvider = ({ children }) => {
     api.clearToken();
   }, []);
 
+  const contextValue = useMemo(() => ({
+    user,
+    loading,
+    login,
+    signup,
+    logout
+  }), [user, loading, login, signup, logout]);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );
